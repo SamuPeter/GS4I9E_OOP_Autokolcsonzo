@@ -1,5 +1,6 @@
 from datetime import datetime
 import re
+from abc import ABC, abstractmethod
 
 def valid_input(obj, attr, prompt):
     while True:
@@ -19,7 +20,7 @@ def parse_date(s: str):
 class ValidationError(ValueError):
     pass
 
-class Auto:
+class Auto(ABC):
     def modify_auto(self):
         print(f"Jelenlegi adatok: {self}")
         uj_tipus = input(f"Új típus [{self.tipus}]: ").strip()
@@ -94,6 +95,7 @@ class Auto:
             raise ValidationError(str(value) + " - Nem jó érték")
         self._meghajtas = value.lower()
 
+    @abstractmethod
     def __repr__(self):
         return f"Auto(rendszám={self._rendszam}, típus={self._tipus}, díj={self._berleti_dij})"
 
@@ -156,11 +158,11 @@ class Szemelyauto(Auto):
     def __repr__(self):
         return f"Személyauto({self._rendszam}, váltó={self._valto}, meghajtas={self._meghajtas}, csomagtér={self._csomagter}, férőhely={self._ferohely}, díj={self._berleti_dij})"
 
-    def from_auto(self, auto: Auto):
-        self.rendszam = auto.rendszam
-        self.tipus = auto.tipus
-        self.berleti_dij = auto.berleti_dij
-        self.meghajtas = auto.meghajtas
+    # def from_auto(self, auto: Auto):
+    #     self.rendszam = auto.rendszam
+    #     self.tipus = auto.tipus
+    #     self.berleti_dij = auto.berleti_dij
+    #     self.meghajtas = auto.meghajtas
 
 
 class Teherauto(Auto):
@@ -193,11 +195,11 @@ class Teherauto(Auto):
     def __repr__(self):
         return f"Teherauto({self._rendszam}, teherbírás={self._teherbiras}, meghajtás={self._meghajtas}, díj={self._berleti_dij})"
 
-    def from_auto(self, auto: Auto):
-        self.rendszam = auto.rendszam
-        self.tipus = auto.tipus
-        self.berleti_dij = auto.berleti_dij
-        self.meghajtas = auto.meghajtas
+    # def from_auto(self, auto: Auto):
+    #     self.rendszam = auto.rendszam
+    #     self.tipus = auto.tipus
+    #     self.berleti_dij = auto.berleti_dij
+    #     self.meghajtas = auto.meghajtas
 
 
 class Berles:
@@ -369,27 +371,30 @@ def main():
                 for a in ac.list_autos():
                     print(a)
             elif choice == "2":
-                a = Auto()
-                valid_input(a, "rendszam", "rendszám: ")
-                valid_input(a, "tipus", "típus: ")
-                valid_input(a, "berleti_dij", "bérleti díj: ")
-                valid_input(a, "meghajtas", "Az mehajtást meg kell adni (e:elektromos, b:benzines, d:dízel): ")
-                
-                
                 kind = input("típus (s)zemély/(t)eher: ").strip().lower()
                 while kind not in ['s', 't']:
+                
+                
                     print("Ismeretlen típus, próbáld újra")
                     kind = input("típus (s)zemély/(t)eher: ").strip().lower()
                 if kind == 's':
                     sz = Szemelyauto()
-                    sz.from_auto(a)
+                    valid_input(sz, "rendszam", "rendszám: ")
+                    valid_input(sz, "tipus", "típus: ")
+                    valid_input(sz, "berleti_dij", "bérleti díj: ")
+                    valid_input(sz, "meghajtas", "Az mehajtást meg kell adni (e:elektromos, b:benzines, d:dízel): ")
+                    # sz.from_auto(a)
                     valid_input(sz, "valto", "A váltót meg kell adni (a: automata, m: manuális): ")
                     valid_input(sz, "csomagter", "A csomagtér típusát meg kell adni (s: szedán, k: kombi, e: egyterű): ")
                     valid_input(sz, "ferohely", "A férőhelyek számának pozitív egésznek kell lennie: ")
                     ac.add_auto(sz)
                 if kind == 't':
                     t = Teherauto()
-                    t.from_auto(a)
+                    valid_input(t, "rendszam", "rendszám: ")
+                    valid_input(t, "tipus", "típus: ")
+                    valid_input(t, "berleti_dij", "bérleti díj: ")
+                    valid_input(t, "meghajtas", "Az mehajtást meg kell adni (e:elektromos, b:benzines, d:dízel): ")
+                    # t.from_auto(a)
                     valid_input(t, "teherbiras", "A teherbírást meg kell adni: ")
                     ac.add_auto(t)
                 print("Autó hozzáadva")
